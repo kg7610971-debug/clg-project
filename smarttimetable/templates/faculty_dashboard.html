@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faculty Dashboard | Smart Timetable</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f4fb;color:#292642}
+.sidebar{position:fixed;left:0;top:0;width:225px;height:100vh;background:#30245f;color:white;padding:25px 15px;overflow-y:auto}
+.logo{font-size:20px;font-weight:bold;margin:0 10px 35px}
+.sidebar a{display:block;color:#e8e3ff;text-decoration:none;padding:13px 14px;border-radius:8px;margin:5px 0;font-size:14px}
+.sidebar a:hover,.sidebar a.active{background:#5944b8;color:white}
+.main{margin-left:225px;padding:28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:25px}
+.topbar h1{margin:0;color:#45358a;font-size:25px}
+.profile{background:white;padding:11px 17px;border-radius:9px;font-size:14px}
+.welcome{background:linear-gradient(120deg,#5944b8,#8872dc);padding:25px;border-radius:15px;color:white;margin-bottom:22px}
+.welcome h2{margin:0 0 8px;font-size:23px}
+.welcome p{margin:0;color:#eeeaff;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:22px}
+.stat{background:white;border-radius:12px;padding:19px;box-shadow:0 3px 14px #30245f0c}
+.stat p{color:#77738d;font-size:13px;margin:0 0 10px}
+.stat h2{color:#5944b8;font-size:25px;margin:0}
+.card{background:white;padding:22px;border-radius:13px;margin-bottom:22px;box-shadow:0 3px 14px #30245f0c;scroll-margin-top:20px}
+.card h2{font-size:18px;color:#45358a;margin:0 0 17px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.subject{padding:15px;border:1px solid #e9e5f6;border-radius:10px}
+.subject h3{margin:0 0 8px;font-size:15px;color:#493a91}
+.subject p{font-size:12px;color:#77738d;margin:5px 0}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #eeeaf6;font-size:13px}
+th{background:#f4f1fc;color:#4c3b91}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ddd8ed;border-radius:7px;margin:6px 0 13px;font-size:13px}
+textarea{min-height:90px;resize:vertical}
+label{font-size:13px;font-weight:bold;color:#514a6e}
+button{border:0;background:#5944b8;color:white;padding:11px 17px;border-radius:7px;cursor:pointer}
+button:hover{background:#43328f}
+.btn-danger{background:#d94b58}
+.flash{background:#e7f5e9;color:#216c37;padding:12px 15px;border-radius:8px;margin-bottom:15px}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#eee9ff;color:#5944b8;font-size:11px}
+.notice{background:#f6f3ff;padding:13px;border-radius:8px;margin:9px 0;font-size:13px}
+.empty{text-align:center;padding:22px;color:#888}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.sidebar{width:65px;padding:15px 6px}.logo{font-size:0}.sidebar a{font-size:0;text-align:center;padding:14px 4px}.sidebar a:first-letter{font-size:17px}.main{margin-left:65px;padding:14px}.stats,.grid{grid-template-columns:1fr}.topbar h1{font-size:20px}}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="logo">FACULTY PANEL</div>
+    <a class="active" href="#home">▣ Dashboard</a>
+    <a href="#timetable">▦ My Timetable</a>
+    <a href="#subjects">▤ My Subjects</a>
+    <a href="#students">♙ Students</a>
+    <a href="#attendance">✓ Attendance</a>
+    <a href="#leave">✉ Leave Requests</a>
+    <a href="#assignments">▣ Assignments</a>
+    <a href="#profile">⚙ My Profile</a>
+    <a href="{{ url_for('logout') }}">↪ Logout</a>
+</aside>
+
+<main class="main" id="home">
+
+<div class="topbar">
+    <h1>Faculty Dashboard</h1>
+    <div class="profile">Welcome, {{ name }}</div>
+</div>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+    {% for message in messages %}
+    <div class="flash">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+{% endwith %}
+
+<section class="welcome">
+    <h2>Welcome, {{ name }}!</h2>
+    <p>Manage your lectures, students, attendance and academic activities from one place.</p>
+</section>
+
+<section class="stats">
+    <div class="stat">
+        <p>Assigned Subjects</p>
+        <h2>{{ subjects|length }}</h2>
+    </div>
+    <div class="stat">
+        <p>My Lectures</p>
+        <h2>{{ timetable|length }}</h2>
+    </div>
+    <div class="stat">
+        <p>Students</p>
+        <h2>{{ students|length }}</h2>
+    </div>
+    <div class="stat">
+        <p>Teaching Hours</p>
+        <h2>{{ teaching_hours|default(0) }}</h2>
+    </div>
+</section>
+
+<section class="card" id="timetable">
+    <h2>My Weekly Timetable</h2>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Day</th>
+                    <th>Date</th>
+                    <th>Time Slot</th>
+                    <th>Course</th>
+                    <th>Semester</th>
+                    <th>Subject</th>
+                    <th>Room</th>
+                    <th>Block</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in timetable %}
+                <tr>
+                    <td>{{ item.day }}</td>
+                    <td>{{ item.date or '-' }}</td>
+                    <td>{{ item.time_slot }}</td>
+                    <td>{{ item.course_name or '-' }}</td>
+                    <td>{{ item.semester or '-' }}</td>
+                    <td>{{ item.subject_name or '-' }}</td>
+                    <td>{{ item.room_name or '-' }}</td>
+                    <td>{{ item.block_name or '-' }}</td>
+                    <td><span class="badge">{{ item.status or 'Scheduled' }}</span></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9" class="empty">No lectures assigned yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card" id="subjects">
+    <h2>My Assigned Subjects</h2>
+
+    <div class="grid">
+        {% for subject in subjects %}
+        <div class="subject">
+            <h3>{{ subject.name }}</h3>
+            <p>Subject Code: {{ subject.code or '-' }}</p>
+            <p>Semester: {{ subject.semester or '-' }}</p>
+            <span class="badge">Assigned Subject</span>
+        </div>
+        {% else %}
+        <p class="empty">No subjects assigned.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="card" id="students">
+    <h2>Students</h2>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Course</th>
+                    <th>Semester</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td>{{ student.name }}</td>
+                    <td>{{ student.username }}</td>
+                    <td>{{ student.course or '-' }}</td>
+                    <td>{{ student.semester or '-' }}</td>
+                    <td>{{ student.email or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="empty">No students available.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card" id="attendance">
+    <h2>Mark Student Attendance</h2>
+
+    <form method="POST" action="{{ url_for('faculty_attendance') }}">
+
+        <label>Subject</label>
+        <select name="subject_id" required>
+            <option value="">Select Subject</option>
+            {% for subject in subjects %}
+            <option value="{{ subject.id }}">{{ subject.name }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Student</label>
+        <select name="student_id" required>
+            <option value="">Select Student</option>
+            {% for student in students %}
+            <option value="{{ student.id }}">{{ student.name }} ({{ student.username }})</option>
+            {% endfor %}
+        </select>
+
+        <label>Date</label>
+        <input type="date" name="date" required>
+
+        <label>Attendance Status</label>
+        <select name="status" required>
+            <option value="Present">Present</option>
+            <option value="Absent">Absent</option>
+        </select>
+
+        <button type="submit">Submit Attendance</button>
+    </form>
+</section>
+
+<section class="card" id="leave">
+    <h2>Apply for Leave</h2>
+
+    <form method="POST" action="{{ url_for('faculty_leave') }}">
+        <label>Leave Date</label>
+        <input type="date" name="leave_date" required>
+
+        <label>Reason</label>
+        <textarea name="reason" placeholder="Enter your leave reason..." required></textarea>
+
+        <button type="submit">Submit Leave Request</button>
+    </form>
+
+    <h2 style="margin-top:25px">My Leave Requests</h2>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for leave in leaves %}
+                <tr>
+                    <td>{{ leave.leave_date }}</td>
+                    <td>{{ leave.reason }}</td>
+                    <td><span class="badge">{{ leave.status or 'Pending' }}</span></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" class="empty">No leave requests submitted.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card" id="assignments">
+    <h2>Assignments</h2>
+
+    {% for assignment in assignments %}
+    <div class="notice">
+        <strong>{{ assignment.title }}</strong>
+        <p>{{ assignment.description or '' }}</p>
+        <small>Due Date: {{ assignment.due_date or 'Not specified' }}</small>
+    </div>
+    {% else %}
+    <p class="empty">No assignments available.</p>
+    {% endfor %}
+</section>
+
+<section class="card" id="profile">
+    <h2>My Profile</h2>
+
+    <form method="POST" action="{{ url_for('faculty_profile') }}">
+        <label>Full Name</label>
+        <input type="text" name="name" value="{{ name }}" required>
+
+        <label>Email</label>
+        <input type="email" name="email" placeholder="Enter email">
+
+        <button type="submit">Update Profile</button>
+    </form>
+
+    <h2 style="margin-top:25px">Change Password</h2>
+
+    <form method="POST" action="{{ url_for('change_password') }}">
+        <label>Current Password</label>
+        <input type="password" name="current_password" required>
+
+        <label>New Password</label>
+        <input type="password" name="new_password" required>
+
+        <label>Confirm New Password</label>
+        <input type="password" name="confirm_password" required>
+
+        <button type="submit">Change Password</button>
+    </form>
+</section>
+
+</main>
+
+</body>
+</html>

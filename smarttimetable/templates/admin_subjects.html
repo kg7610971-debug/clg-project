@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manage Subjects</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f4f5ff;color:#252b48}
+header{background:#7543a5;color:white;padding:20px 30px}
+.container{padding:25px;max-width:1100px;margin:auto}
+.card{background:white;padding:22px;border-radius:14px;margin-bottom:20px;box-shadow:0 3px 12px #00000008}
+input{padding:12px;width:100%;margin:8px 0;border:1px solid #ddd;border-radius:8px}
+.btn{padding:11px 16px;background:#7543a5;color:white;border:none;border-radius:8px;text-decoration:none;cursor:pointer}
+.red{background:#dc3545}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:13px;text-align:left;border-bottom:1px solid #eee}
+th{background:#f5f1fa}
+.table-wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+
+<header>
+<h2>Manage Subjects</h2>
+</header>
+
+<div class="container">
+
+<div class="actions">
+<a class="btn" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+<a class="btn" href="{{ url_for('admin_subjects') }}">All Subjects</a>
+</div>
+
+<div class="card">
+<h3>Add New Subject</h3>
+
+<form method="POST">
+<input type="text" name="name" placeholder="Subject Name" required>
+<input type="text" name="code" placeholder="Subject Code" required>
+<input type="number" name="semester" placeholder="Semester" min="1" required>
+<button class="btn" type="submit">Add Subject</button>
+</form>
+</div>
+
+<div class="card">
+<h3>Subject List</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Subject Name</th>
+<th>Subject Code</th>
+<th>Semester</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody>
+{% for subject in subjects %}
+<tr>
+<td>{{ subject['id'] }}</td>
+<td>{{ subject['name'] }}</td>
+<td>{{ subject['code'] }}</td>
+<td>{{ subject['semester'] }}</td>
+<td>
+<form method="POST" action="{{ url_for('admin_delete_subject', subject_id=subject['id']) }}" onsubmit="return confirm('Delete this subject?')">
+<button class="btn red" type="submit">Delete</button>
+</form>
+</td>
+</tr>
+{% else %}
+<tr>
+<td colspan="5">No subjects added yet.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+
+</div>
+</body>
+</html>

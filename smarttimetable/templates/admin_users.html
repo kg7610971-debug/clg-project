@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manage Users</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f5ff;color:#252b48}
+header{background:#7543a5;color:white;padding:20px 30px}
+header h2{margin:0}
+.container{padding:25px;max-width:1200px;margin:auto}
+.card{background:white;padding:22px;border-radius:14px;margin-bottom:20px;box-shadow:0 3px 12px #00000008}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.btn{display:inline-block;padding:11px 16px;border-radius:8px;background:#7543a5;color:white;text-decoration:none;border:none;cursor:pointer}
+.btn.red{background:#dc3545}
+table{width:100%;border-collapse:collapse}
+th,td{padding:13px;text-align:left;border-bottom:1px solid #eee}
+th{background:#f5f1fa}
+.table-wrap{overflow-x:auto}
+small{color:#777}
+</style>
+</head>
+<body>
+
+<header>
+<h2>Manage Users</h2>
+</header>
+
+<div class="container">
+
+<div class="actions">
+<a class="btn" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+<a class="btn" href="{{ url_for('admin_add_user', role='faculty') }}">+ Add Faculty</a>
+<a class="btn" href="{{ url_for('admin_add_user', role='student') }}">+ Add Student</a>
+<a class="btn" href="{{ url_for('admin_users') }}">All Users</a>
+</div>
+
+<div class="card">
+<h3>Registered Users</h3>
+<small>Manage faculty, students and admin accounts.</small>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Email</th>
+<th>Username</th>
+<th>Role</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody>
+{% for user in users %}
+<tr>
+<td>{{ user['id'] }}</td>
+<td>{{ user['name'] }}</td>
+<td>{{ user['email'] }}</td>
+<td>{{ user['username'] }}</td>
+<td>{{ user['role']|capitalize }}</td>
+<td>
+{% if user['role'] != 'admin' %}
+<form method="POST" action="{{ url_for('admin_delete_user', user_id=user['id']) }}" onsubmit="return confirm('Are you sure you want to delete this user?')">
+<button class="btn red" type="submit">Delete</button>
+</form>
+{% else %}
+<small>Admin</small>
+{% endif %}
+</td>
+</tr>
+{% else %}
+<tr>
+<td colspan="6">No users found.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+
+</div>
+</body>
+</html>
+

@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manage Rooms | Smart Timetable</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5fb;color:#202944}
+header{background:#263b80;color:white;padding:20px 30px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header a{color:white;text-decoration:none}
+main{max-width:1100px;margin:30px auto;padding:0 18px}
+.card{background:white;padding:24px;border-radius:14px;margin-bottom:22px;box-shadow:0 4px 15px #00000008}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+label{display:block;font-weight:bold;margin:12px 0 7px}
+input,select{width:100%;padding:12px;border:1px solid #d9deeb;border-radius:8px}
+button{border:0;padding:11px 17px;border-radius:8px;background:#435bc0;color:white;cursor:pointer;margin-top:15px}
+.delete{background:#dc3545}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #e8ebf2}
+th{background:#f5f6fb}
+.message{padding:12px;background:#e9f7ed;color:#207544;border-radius:8px;margin-bottom:18px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px}}
+</style>
+</head>
+<body>
+
+<header>
+<div>
+<h2 style="margin:0">Smart Timetable</h2>
+<p style="margin:5px 0 0">Manage Rooms & Labs</p>
+</div>
+<a href="{{ url_for('admin_dashboard') }}">← Dashboard</a>
+</header>
+
+<main>
+
+{% if message %}
+<div class="message">{{ message }}</div>
+{% endif %}
+
+<div class="card">
+<h2>Add Room / Lab</h2>
+
+<form method="POST">
+<input type="hidden" name="action" value="add_room">
+
+<div class="grid">
+<div>
+<label>Room Name</label>
+<input type="text" name="name" placeholder="e.g. Room 101" required>
+</div>
+
+<div>
+<label>Room Type</label>
+<select name="room_type" required>
+<option value="">Select Room Type</option>
+{% for type in room_types %}
+<option value="{{ type['name'] }}">{{ type['name'] }}</option>
+{% endfor %}
+</select>
+</div>
+
+<div>
+<label>Capacity</label>
+<input type="number" name="capacity" min="1" placeholder="Enter capacity" required>
+</div>
+</div>
+
+<button type="submit">Add Room</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Add Custom Room Type</h2>
+
+<form method="POST">
+<input type="hidden" name="action" value="add_room_type">
+
+<label>New Room Type</label>
+<input type="text" name="new_room_type" placeholder="e.g. Computer Lab" required>
+
+<button type="submit">Add Room Type</button>
+</form>
+</div>
+
+<div class="card">
+<h2>All Rooms & Labs</h2>
+
+{% if rooms %}
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr>
+<th>Room Name</th>
+<th>Room Type</th>
+<th>Capacity</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody>
+{% for room in rooms %}
+<tr>
+<td>{{ room['name'] }}</td>
+<td>{{ room['room_type'] }}</td>
+<td>{{ room['capacity'] }}</td>
+<td>
+<form method="POST" action="{{ url_for('admin_delete_room', room_id=room['id']) }}" onsubmit="return confirm('Delete this room?')">
+<button class="delete" type="submit">Delete</button>
+</form>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% else %}
+<p>No rooms added yet.</p>
+{% endif %}
+
+</div>
+
+</main>
+</body>
+</html>

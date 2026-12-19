@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard | Smart Timetable</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f6f3fa;color:#302b3d}
+.sidebar{position:fixed;left:0;top:0;width:225px;height:100vh;background:#38245f;color:white;padding:25px 15px;overflow-y:auto}
+.logo{font-size:20px;font-weight:bold;margin:0 10px 35px}
+.sidebar a{display:block;color:#eee6ff;text-decoration:none;padding:13px 14px;border-radius:8px;margin:5px 0;font-size:14px}
+.sidebar a:hover,.sidebar a.active{background:#7543a5;color:white}
+.main{margin-left:225px;padding:28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:24px}
+.topbar h1{margin:0;color:#63358e;font-size:25px}
+.profile{background:white;padding:11px 17px;border-radius:9px;font-size:14px}
+.welcome{background:linear-gradient(120deg,#7543a5,#a57acb);padding:26px;border-radius:15px;color:white;margin-bottom:22px}
+.welcome h2{margin:0 0 9px;font-size:23px}
+.welcome p{margin:0;color:#f4eaff;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:22px}
+.stat{background:white;border-radius:12px;padding:19px;box-shadow:0 3px 14px #38245f0c}
+.stat p{color:#80768c;font-size:13px;margin:0 0 10px}
+.stat h2{color:#7543a5;font-size:25px;margin:0}
+.card{background:white;padding:22px;border-radius:13px;margin-bottom:22px;box-shadow:0 3px 14px #38245f0c;scroll-margin-top:20px}
+.card h2{font-size:18px;color:#63358e;margin:0 0 17px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:750px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #f0eaf5;font-size:13px}
+th{background:#f7f1fc;color:#63358e}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.subject{border:1px solid #eee5f5;padding:15px;border-radius:10px}
+.subject h3{font-size:15px;color:#63358e;margin:0 0 8px}
+.subject p{font-size:12px;color:#80768c;margin:5px 0}
+.badge{display:inline-block;background:#f0e6fa;color:#7543a5;padding:5px 9px;border-radius:20px;font-size:11px}
+.notice{background:#faf6ff;padding:14px;border-radius:9px;margin:10px 0}
+.notice h3{font-size:15px;color:#63358e;margin:0 0 7px}
+.notice p{font-size:13px;color:#756b81;margin:5px 0}
+input{width:100%;padding:11px;border:1px solid #e0d7e9;border-radius:7px;margin:6px 0 14px;font-size:13px}
+label{font-size:13px;font-weight:bold;color:#514663}
+button{border:0;background:#7543a5;color:white;padding:11px 17px;border-radius:7px;cursor:pointer}
+button:hover{background:#59317e}
+.flash{background:#e8f5e9;color:#216c37;padding:12px 15px;border-radius:8px;margin-bottom:15px}
+.empty{text-align:center;padding:22px;color:#91869d}
+.progress{height:9px;background:#eee7f4;border-radius:20px;overflow:hidden;margin-top:10px}
+.progress div{height:100%;background:#8654b6;border-radius:20px}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.sidebar{width:65px;padding:15px 6px}.logo{font-size:0}.sidebar a{font-size:0;text-align:center;padding:14px 4px}.sidebar a:first-letter{font-size:17px}.main{margin-left:65px;padding:14px}.stats,.grid{grid-template-columns:1fr}.topbar h1{font-size:20px}}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="logo">STUDENT PANEL</div>
+    <a class="active" href="#home">▣ Dashboard</a>
+    <a href="#timetable">▦ My Timetable</a>
+    <a href="#subjects">▤ My Subjects</a>
+    <a href="#attendance">✓ Attendance</a>
+    <a href="#assignments">▣ Assignments</a>
+    <a href="#notices">✉ Notices</a>
+    <a href="#profile">⚙ My Profile</a>
+    <a href="{{ url_for('logout') }}">↪ Logout</a>
+</aside>
+
+<main class="main" id="home">
+
+<div class="topbar">
+    <h1>Student Dashboard</h1>
+    <div class="profile">Welcome, {{ name }}</div>
+</div>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+    {% for message in messages %}
+    <div class="flash">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+{% endwith %}
+
+<section class="welcome">
+    <h2>Welcome, {{ name }}!</h2>
+    <p>Stay updated with your classes, timetable, attendance and assignments.</p>
+    <p style="margin-top:12px">
+        Course: {{ student.course or 'Not Assigned' }}
+        &nbsp; | &nbsp;
+        Semester: {{ student.semester or 'Not Assigned' }}
+    </p>
+</section>
+
+<section class="stats">
+    <div class="stat">
+        <p>Total Subjects</p>
+        <h2>{{ subjects|length }}</h2>
+    </div>
+
+    <div class="stat">
+        <p>Timetable Entries</p>
+        <h2>{{ timetable|length }}</h2>
+    </div>
+
+    <div class="stat">
+        <p>Attendance Records</p>
+        <h2>{{ total_attendance|default(0) }}</h2>
+    </div>
+
+    <div class="stat">
+        <p>Attendance Percentage</p>
+        <h2>{{ attendance_percentage|default(0) }}%</h2>
+    </div>
+</section>
+
+<section class="card" id="timetable">
+    <h2>My Class Timetable</h2>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Day</th>
+                    <th>Date</th>
+                    <th>Time Slot</th>
+                    <th>Subject</th>
+                    <th>Faculty</th>
+                    <th>Room</th>
+                    <th>Block</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in timetable %}
+                <tr>
+                    <td>{{ item.day }}</td>
+                    <td>{{ item.date or '-' }}</td>
+                    <td>{{ item.time_slot }}</td>
+                    <td>{{ item.subject_name or '-' }}</td>
+                    <td>{{ item.faculty_name or '-' }}</td>
+                    <td>{{ item.room_name or '-' }}</td>
+                    <td>{{ item.block_name or '-' }}</td>
+                    <td><span class="badge">{{ item.status or 'Scheduled' }}</span></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="empty">No timetable available for your course and semester.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card" id="subjects">
+    <h2>My Subjects</h2>
+
+    <div class="grid">
+        {% for subject in subjects %}
+        <div class="subject">
+            <h3>{{ subject.name }}</h3>
+            <p>Subject Code: {{ subject.code or '-' }}</p>
+            <p>Semester: {{ subject.semester or student.semester or '-' }}</p>
+            <span class="badge">Your Subject</span>
+        </div>
+        {% else %}
+        <p class="empty">No subjects assigned to your course yet.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="card" id="attendance">
+    <h2>My Attendance</h2>
+
+    <div style="font-size:14px;color:#756b81">
+        Overall Attendance
+        <strong style="float:right;color:#7543a5">
+            {{ attendance_percentage|default(0) }}%
+        </strong>
+    </div>
+
+    <div class="progress">
+        <div style="width:{{ attendance_percentage|default(0) }}%"></div>
+    </div>
+
+    <div class="table-wrap" style="margin-top:20px">
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for record in attendance %}
+                <tr>
+                    <td>{{ record.subject_name or '-' }}</td>
+                    <td>{{ record.date or '-' }}</td>
+                    <td><span class="badge">{{ record.status }}</span></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" class="empty">No attendance records available.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card" id="assignments">
+    <h2>My Assignments</h2>
+
+    {% for assignment in assignments %}
+    <div class="notice">
+        <h3>{{ assignment.title }}</h3>
+        <p>{{ assignment.description or '' }}</p>
+        <p><strong>Due Date:</strong> {{ assignment.due_date or 'Not specified' }}</p>
+    </div>
+    {% else %}
+    <p class="empty">No assignments available right now.</p>
+    {% endfor %}
+</section>
+
+<section class="card" id="notices">
+    <h2>College Notices</h2>
+
+    {% for notice in notices %}
+    <div class="notice">
+        <h3>{{ notice.title }}</h3>
+        <p>{{ notice.message or notice.description or '' }}</p>
+        <small>{{ notice.created_at or '' }}</small>
+    </div>
+    {% else %}
+    <p class="empty">No new notices.</p>
+    {% endfor %}
+</section>
+
+<section class="card" id="profile">
+    <h2>My Profile</h2>
+
+    <form method="POST" action="{{ url_for('student_profile') }}">
+        <label>Full Name</label>
+        <input type="text" name="name" value="{{ student.name }}" required>
+
+        <label>Email</label>
+        <input type="email" name="email" value="{{ student.email or '' }}">
+
+        <label>Phone</label>
+        <input type="text" name="phone" value="{{ student.phone or '' }}">
+
+        <button type="submit">Update Profile</button>
+    </form>
+
+    <h2 style="margin-top:25px">Change Password</h2>
+
+    <form method="POST" action="{{ url_for('change_password') }}">
+        <label>Current Password</label>
+        <input type="password" name="current_password" required>
+
+        <label>New Password</label>
+        <input type="password" name="new_password" required>
+
+        <label>Confirm New Password</label>
+        <input type="password" name="confirm_password" required>
+
+        <button type="submit">Change Password</button>
+    </form>
+</section>
+
+</main>
+</body>
+</html>

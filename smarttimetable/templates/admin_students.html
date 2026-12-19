@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manage Students</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f4f5ff;color:#252b48}
+header{background:#7543a5;color:white;padding:20px 30px}
+.container{padding:25px;max-width:1100px;margin:auto}
+.card{background:white;padding:22px;border-radius:14px;margin-bottom:20px;box-shadow:0 3px 12px #00000008}
+.btn{display:inline-block;padding:11px 16px;background:#7543a5;color:white;border:none;border-radius:8px;text-decoration:none;cursor:pointer}
+.red{background:#dc3545}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:13px;text-align:left;border-bottom:1px solid #eee}
+th{background:#f5f1fa}
+.table-wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+
+<header>
+<h2>Manage Students</h2>
+</header>
+
+<div class="container">
+
+<div class="actions">
+<a class="btn" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+<a class="btn" href="{{ url_for('admin_add_user', role='student') }}">+ Add Student</a>
+<a class="btn" href="{{ url_for('admin_users') }}">All Users</a>
+</div>
+
+<div class="card">
+<h3>Registered Students</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Email</th>
+<th>Username</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody>
+{% for user in users %}
+<tr>
+<td>{{ user['id'] }}</td>
+<td>{{ user['name'] }}</td>
+<td>{{ user['email'] }}</td>
+<td>{{ user['username'] }}</td>
+<td>
+<form method="POST" action="{{ url_for('admin_delete_user', user_id=user['id']) }}" onsubmit="return confirm('Delete this student?')">
+<button class="btn red" type="submit">Delete</button>
+</form>
+</td>
+</tr>
+{% else %}
+<tr>
+<td colspan="5">No students found.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+
+</div>
+</body>
+</html>

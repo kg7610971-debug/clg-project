@@ -1,0 +1,406 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Timetable | Smart Timetable</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5fb;color:#26304a}
+.sidebar{width:240px;height:100vh;position:fixed;left:0;top:0;background:#263b80;color:white;padding:25px 15px;overflow-y:auto}
+.brand{font-size:21px;font-weight:bold;margin:0 10px 35px}
+.sidebar a{display:block;color:#e6eaff;text-decoration:none;padding:13px 15px;border-radius:8px;margin:5px 0;font-size:14px}
+.sidebar a:hover,.sidebar a.active{background:#465ca8;color:white}
+.main{margin-left:240px;padding:28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:15px;flex-wrap:wrap}
+.topbar h1{margin:0;font-size:25px;color:#263b80}
+.user{background:white;padding:11px 17px;border-radius:9px;font-size:14px}
+.card{background:white;padding:22px;border-radius:13px;box-shadow:0 3px 15px #172b4d0c;margin-bottom:22px}
+.card h2{font-size:18px;margin:0 0 18px;color:#263b80}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:15px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{font-size:13px;font-weight:bold;color:#47516b}
+input,select{width:100%;padding:11px;border:1px solid #d9deeb;border-radius:7px;background:white;font-size:13px;outline:none}
+input:focus,select:focus{border-color:#526bc1}
+button,.btn{border:0;background:#344b99;color:white;padding:11px 17px;border-radius:7px;cursor:pointer;font-size:13px;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{background:#263b80}
+.btn-light{background:#e9edfa;color:#263b80}
+.btn-danger{background:#dc4545;padding:8px 12px}
+.btn-danger:hover{background:#b92e2e}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:15px}
+.quick-box{border:1px solid #e2e6f0;border-radius:10px;padding:15px}
+.quick-box h3{font-size:15px;color:#263b80;margin:0 0 12px}
+.quick-box form{display:flex;flex-direction:column;gap:9px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:1050px}
+th,td{padding:12px 10px;text-align:left;border-bottom:1px solid #edf0f6;font-size:12px}
+th{background:#f2f4fb;color:#344477}
+.status{padding:5px 9px;border-radius:20px;font-size:11px;font-weight:bold}
+.scheduled{background:#e0f4e8;color:#19733d}
+.free{background:#e5efff;color:#2756a4}
+.break{background:#fff0d9;color:#9b6500}
+.flash{padding:12px 15px;background:#e6f4e9;color:#216a37;border-radius:8px;margin-bottom:15px}
+.search{max-width:280px;margin-bottom:15px}
+.empty{text-align:center;padding:25px;color:#7b849a}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(2,1fr)}.quick-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.sidebar{width:65px;padding:15px 7px}.brand{font-size:0}.sidebar a{font-size:0;text-align:center;padding:14px 4px}.sidebar a:first-letter{font-size:17px}.main{margin-left:65px;padding:15px}.grid,.quick-grid{grid-template-columns:1fr}.topbar h1{font-size:20px}}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">SMART TIMETABLE</div>
+    <a href="{{ url_for('admin_dashboard') }}">▣ Dashboard</a>
+    <a href="{{ url_for('admin_users') }}">♙ Manage Users</a>
+    <a href="{{ url_for('admin_subjects') }}">▤ Subjects</a>
+    <a href="{{ url_for('admin_courses') }}">▣ Courses</a>
+    <a href="{{ url_for('admin_blocks') }}">▦ Blocks</a>
+    <a href="{{ url_for('admin_rooms') }}">▣ Rooms & Labs</a>
+    <a class="active" href="{{ url_for('admin_timetable') }}">▦ Timetable</a>
+    <a href="{{ url_for('admin_reports') }}">▤ Reports</a>
+    <a href="{{ url_for('admin_requests') }}">✉ Requests</a>
+    <a href="{{ url_for('admin_settings') }}">⚙ Settings</a>
+    <a href="{{ url_for('logout') }}">↪ Logout</a>
+</aside>
+
+<main class="main">
+
+<div class="topbar">
+    <h1>Timetable Management</h1>
+    <div class="user">Welcome, {{ name }}</div>
+</div>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+    {% for message in messages %}
+        <div class="flash">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+{% endwith %}
+
+<section class="card">
+    <h2>Create New Timetable Entry</h2>
+
+    <form method="POST" action="{{ url_for('admin_timetable') }}">
+
+        <div class="grid">
+
+            <div class="field">
+                <label>Academic Year</label>
+                <select name="academic_year" required>
+                    <option value="">Select Academic Year</option>
+                    {% for year in data.years %}
+                    <option value="{{ year.year }}">{{ year.year }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Date</label>
+                <input type="date" name="date">
+            </div>
+
+            <div class="field">
+                <label>Day</label>
+                <select name="day" required>
+                    <option value="">Select Day</option>
+                    {% for day in days %}
+                    <option value="{{ day }}">{{ day }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Time Slot</label>
+                <select name="time_slot" required>
+                    <option value="">Select Time Slot</option>
+                    {% for slot in time_slots %}
+                    <option value="{{ slot }}">{{ slot }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Course</label>
+                <select name="course_id" required>
+                    <option value="">Select Course</option>
+                    {% for course in data.courses %}
+                    <option value="{{ course.id }}">{{ course.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Semester</label>
+                <select name="semester" required>
+                    <option value="">Select Semester</option>
+                    {% for sem in range(1,9) %}
+                    <option value="{{ sem }}">Semester {{ sem }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Subject</label>
+                <select name="subject_id">
+                    <option value="">Select Subject</option>
+                    {% for subject in data.subjects %}
+                    <option value="{{ subject.id }}">
+                        {{ subject.name }}{% if subject.code %} ({{ subject.code }}){% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Faculty</label>
+                <select name="faculty_id">
+                    <option value="">Select Faculty</option>
+                    {% for faculty in data.faculty %}
+                    <option value="{{ faculty.id }}">{{ faculty.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Block</label>
+                <select name="block_id">
+                    <option value="">Select Block</option>
+                    {% for block in data.blocks %}
+                    <option value="{{ block.id }}">{{ block.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Room / Lab</label>
+                <select name="room_id">
+                    <option value="">Select Room</option>
+                    {% for room in data.rooms %}
+                    <option value="{{ room.id }}">
+                        {{ room.name }}{% if room.room_type %} - {{ room.room_type }}{% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Lecture Status</label>
+                <select name="status" id="status" onchange="changeFields()">
+                    <option value="Scheduled">Scheduled</option>
+                    <option value="Free">Free Period</option>
+                    <option value="Break">Break</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="actions">
+            <button type="submit" name="action" value="add">Save Timetable Entry</button>
+            <button type="reset" class="btn-light">Reset Form</button>
+        </div>
+    </form>
+</section>
+
+<section class="card">
+    <h2>Quick Add Options</h2>
+
+    <div class="quick-grid">
+
+        <div class="quick-box">
+            <h3>Add Academic Year</h3>
+            <form method="POST">
+                <input type="hidden" name="action" value="add_year">
+                <input type="text" name="year" placeholder="2027-2028" required>
+                <button type="submit">Add Academic Year</button>
+            </form>
+        </div>
+
+        <div class="quick-box">
+            <h3>Add Subject</h3>
+            <form method="POST">
+                <input type="hidden" name="action" value="add_subject">
+                <input type="text" name="subject_name" placeholder="Subject Name" required>
+                <input type="text" name="subject_code" placeholder="Subject Code">
+                <input type="number" name="subject_semester" placeholder="Semester" min="1" max="8">
+                <select name="course_id">
+                    <option value="">Select Course</option>
+                    {% for course in data.courses %}
+                    <option value="{{ course.id }}">{{ course.name }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Add Subject</button>
+            </form>
+        </div>
+
+        <div class="quick-box">
+            <h3>Add Faculty</h3>
+            <form method="POST">
+                <input type="hidden" name="action" value="add_faculty">
+                <input type="text" name="faculty_name" placeholder="Faculty Name" required>
+                <input type="text" name="faculty_username" placeholder="Username" required>
+                <input type="email" name="faculty_email" placeholder="Email">
+                <input type="password" name="faculty_password" placeholder="Password" required>
+                <button type="submit">Add Faculty</button>
+            </form>
+        </div>
+
+        <div class="quick-box">
+            <h3>Add Block</h3>
+            <form method="POST">
+                <input type="hidden" name="action" value="add_block">
+                <input type="text" name="block_name" placeholder="Example: Block A" required>
+                <button type="submit">Add Block</button>
+            </form>
+        </div>
+
+        <div class="quick-box">
+            <h3>Add Course</h3>
+            <form method="POST">
+                <input type="hidden" name="action" value="add_course">
+                <input type="text" name="course_name" placeholder="Example: B.Tech Data Science" required>
+                <button type="submit">Add Course</button>
+            </form>
+        </div>
+
+        <div class="quick-box">
+            <h3>Add Room / Lab</h3>
+            <form method="POST">
+                <input type="hidden" name="action" value="add_room">
+                <input type="text" name="room_name" placeholder="Room / Lab Name" required>
+
+                <select name="room_type" required>
+                    <option value="">Select Type</option>
+                    <option value="Classroom">Classroom</option>
+                    <option value="Computer Lab">Computer Lab</option>
+                    <option value="Science Lab">Science Lab</option>
+                    <option value="Seminar Hall">Seminar Hall</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <select name="block_id">
+                    <option value="">Select Block</option>
+                    {% for block in data.blocks %}
+                    <option value="{{ block.id }}">{{ block.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <input type="number" name="capacity" placeholder="Room Capacity" min="1">
+                <button type="submit">Add Room</button>
+            </form>
+        </div>
+
+    </div>
+</section>
+
+<section class="card">
+    <h2>All Timetable Entries</h2>
+
+    <input class="search" type="text" id="searchInput"
+           placeholder="Search timetable..." onkeyup="searchTable()">
+
+    <div class="table-wrap">
+        <table id="timetableTable">
+            <thead>
+                <tr>
+                    <th>Day</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Course</th>
+                    <th>Semester</th>
+                    <th>Subject</th>
+                    <th>Faculty</th>
+                    <th>Room</th>
+                    <th>Block</th>
+                    <th>Academic Year</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in timetable %}
+                <tr>
+                    <td>{{ item.day }}</td>
+                    <td>{{ item.date or '-' }}</td>
+                    <td>{{ item.time_slot }}</td>
+                    <td>{{ item.course_name or '-' }}</td>
+                    <td>{{ item.semester or '-' }}</td>
+                    <td>{{ item.subject_name or '-' }}</td>
+                    <td>{{ item.faculty_name or '-' }}</td>
+                    <td>{{ item.room_name or '-' }}</td>
+                    <td>{{ item.block_name or '-' }}</td>
+                    <td>{{ item.academic_year }}</td>
+
+                    <td>
+                        {% set current_status = item.status or 'Scheduled' %}
+                        <span class="status
+                            {% if current_status == 'Free' %}free
+                            {% elif current_status == 'Break' %}break
+                            {% else %}scheduled{% endif %}">
+                            {{ current_status }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <form method="POST"
+                              onsubmit="return confirm('Delete this timetable entry?');">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="entry_id" value="{{ item.id }}">
+                            <button type="submit" class="btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="12" class="empty">No timetable entries available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+</main>
+
+<script>
+function searchTable(){
+    const input=document.getElementById("searchInput");
+    const filter=input.value.toLowerCase();
+    const rows=document.querySelectorAll("#timetableTable tbody tr");
+
+    rows.forEach(row=>{
+        row.style.display=row.innerText.toLowerCase().includes(filter)?"":"none";
+    });
+}
+
+function changeFields(){
+    const status=document.getElementById("status").value;
+    const form=document.querySelector('form[action="{{ url_for("admin_timetable") }}"]');
+
+    if(!form) return;
+
+    const subject=form.querySelector('[name="subject_id"]');
+    const faculty=form.querySelector('[name="faculty_id"]');
+    const room=form.querySelector('[name="room_id"]');
+
+    if(status==="Scheduled"){
+        subject.required=true;
+        faculty.required=true;
+    }else{
+        subject.required=false;
+        faculty.required=false;
+    }
+}
+
+document.addEventListener("DOMContentLoaded",changeFields);
+</script>
+
+</body>
+</html>
+
+

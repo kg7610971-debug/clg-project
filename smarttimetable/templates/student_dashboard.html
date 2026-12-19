@@ -1,0 +1,575 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | Smart Timetable</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f3fa;
+            color: #29243b;
+        }
+
+        header {
+            background: linear-gradient(135deg, #7543a5, #543080);
+            color: white;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h2 {
+            margin: 0;
+            font-size: 23px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-right span {
+            font-size: 14px;
+        }
+
+        .logout {
+            background: white;
+            color: #7543a5;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .logout:hover {
+            background: #eee4fa;
+        }
+
+        .layout {
+            display: flex;
+            min-height: calc(100vh - 75px);
+        }
+
+        aside {
+            width: 230px;
+            background: white;
+            padding: 25px 15px;
+            box-shadow: 3px 0 12px #00000008;
+            flex-shrink: 0;
+        }
+
+        .sidebar-title {
+            color: #9a91aa;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 5px 12px 18px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        aside a {
+            display: block;
+            padding: 13px 14px;
+            margin-bottom: 7px;
+            color: #554a68;
+            text-decoration: none;
+            border-radius: 9px;
+            font-size: 14px;
+        }
+
+        aside a:hover,
+        aside a.active {
+            background: #f0e7fb;
+            color: #7543a5;
+            font-weight: bold;
+        }
+
+        main {
+            flex: 1;
+            min-width: 0;
+            padding: 30px;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #7543a5, #9470c1);
+            color: white;
+            padding: 28px;
+            border-radius: 17px;
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            margin: 0 0 10px;
+            font-size: 28px;
+        }
+
+        .welcome p {
+            margin: 0;
+            line-height: 1.6;
+            color: #f1e8fb;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            scroll-margin-top: 20px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 17px;
+        }
+
+        .section-heading h2 {
+            font-size: 21px;
+            margin: 0;
+            color: #38294b;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card,
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 13px;
+            box-shadow: 0 4px 18px #30204d0b;
+        }
+
+        .stat-card {
+            border-left: 4px solid #8655b3;
+        }
+
+        .stat-card p {
+            color: #81778f;
+            margin: 0 0 12px;
+            font-size: 14px;
+        }
+
+        .stat-card h3 {
+            margin: 0;
+            font-size: 28px;
+            color: #7543a5;
+        }
+
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .subject-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border-top: 4px solid #8655b3;
+            box-shadow: 0 4px 18px #30204d0b;
+        }
+
+        .subject-card h3 {
+            margin: 0 0 12px;
+            color: #7543a5;
+            font-size: 17px;
+        }
+
+        .subject-card p {
+            margin: 7px 0;
+            color: #716780;
+            font-size: 14px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px #30204d0b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee9f4;
+            font-size: 14px;
+        }
+
+        th {
+            background: #eee5f8;
+            color: #65408b;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: #faf8fd;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #f0e7fb;
+            color: #7543a5;
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 28px;
+            color: #82778f;
+            background: white;
+            border-radius: 12px;
+            line-height: 1.7;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .profile-item {
+            background: #faf8fd;
+            border-radius: 10px;
+            padding: 17px;
+        }
+
+        .profile-item small {
+            display: block;
+            color: #8a8096;
+            margin-bottom: 8px;
+        }
+
+        .profile-item strong {
+            overflow-wrap: anywhere;
+        }
+
+        .notice-card {
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+        }
+
+        .notice-icon {
+            font-size: 25px;
+        }
+
+        .notice-card h3 {
+            margin: 0 0 8px;
+            color: #7543a5;
+        }
+
+        .notice-card p {
+            margin: 0;
+            color: #81778f;
+            line-height: 1.6;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #91879e;
+            font-size: 13px;
+        }
+
+        @media (max-width: 760px) {
+            .layout {
+                display: block;
+            }
+
+            aside {
+                width: 100%;
+                padding: 12px;
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+            }
+
+            .sidebar-title {
+                display: none;
+            }
+
+            aside a {
+                white-space: nowrap;
+                margin: 0;
+                padding: 12px;
+            }
+
+            main {
+                padding: 18px;
+            }
+
+            .welcome {
+                padding: 22px;
+            }
+
+            .welcome h1 {
+                font-size: 23px;
+            }
+
+            header h2 {
+                font-size: 19px;
+            }
+
+            .header-right span {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>💜 Smart Timetable</h2>
+
+    <div class="header-right">
+        <span>Student Portal</span>
+        <a class="logout" href="{{ url_for('logout') }}">Logout ↗</a>
+    </div>
+</header>
+
+<div class="layout">
+
+    <aside>
+        <div class="sidebar-title">Student Menu</div>
+
+        <a href="#home" class="active">🏠 Dashboard</a>
+        <a href="#timetable">📅 My Timetable</a>
+        <a href="#subjects">📚 My Subjects</a>
+        <a href="#attendance">📊 Attendance</a>
+        <a href="#assignments">📝 Assignments</a>
+        <a href="#notices">📢 Notices</a>
+        <a href="#profile">👤 My Profile</a>
+        <a href="{{ url_for('help_page') }}">💬 Contact Admin</a>
+    </aside>
+
+    <main>
+
+        <!-- WELCOME -->
+        <section class="welcome" id="home">
+            <h1>
+                Welcome,
+                {{ student['name'] if student else session.get('name', 'Student') }}! 👋
+            </h1>
+
+            <p>
+                Welcome to your Student Dashboard.
+                Check your class timetable, subjects and faculty details here.
+            </p>
+        </section>
+
+        <!-- STATISTICS -->
+        <section class="stats">
+            <div class="stat-card">
+                <p>📅 Scheduled Classes</p>
+                <h3>{{ timetable_entries|length }}</h3>
+            </div>
+
+            <div class="stat-card">
+                <p>📚 Available Subjects</p>
+                <h3>{{ subjects|length }}</h3>
+            </div>
+        </section>
+
+        <!-- TIMETABLE -->
+        <section class="section" id="timetable">
+            <div class="section-heading">
+                <h2>📅 My Class Timetable</h2>
+            </div>
+
+            {% if timetable_entries %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Time Slot</th>
+                            <th>Subject</th>
+                            <th>Faculty</th>
+                            <th>Room / Lab</th>
+                            <th>Class</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in timetable_entries %}
+                        <tr>
+                            <td>{{ item['day'] }}</td>
+                            <td>{{ item['time_slot'] }}</td>
+                            <td>
+                                <strong>{{ item['subject_name'] }}</strong><br>
+                                <small>{{ item['subject_code'] }}</small>
+                            </td>
+                            <td>{{ item['faculty_name'] }}</td>
+                            <td>
+                                {{ item['room_name'] }}
+                                <br>
+                                <span class="tag">{{ item['room_type'] }}</span>
+                            </td>
+                            <td>{{ item['class_name'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty">
+                <h3>No Timetable Available 📅</h3>
+                The administrator has not added any timetable entries yet.
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- SUBJECTS -->
+        <section class="section" id="subjects">
+            <div class="section-heading">
+                <h2>📚 My Subjects</h2>
+            </div>
+
+            {% if subjects %}
+            <div class="subject-grid">
+                {% for subject in subjects %}
+                <div class="subject-card">
+                    <h3>{{ subject['name'] }}</h3>
+                    <p><strong>Code:</strong> {{ subject['code'] }}</p>
+                    <p><strong>Semester:</strong> {{ subject['semester'] }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty">
+                No subjects have been added yet.
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- ATTENDANCE -->
+        <section class="section" id="attendance">
+            <div class="section-heading">
+                <h2>📊 Attendance</h2>
+            </div>
+
+            <div class="card">
+                <p class="note">
+                    Attendance tracking is not connected yet.
+                    Once an attendance system is added, your attendance records
+                    and percentage can appear here.
+                </p>
+                <span class="tag">Coming Soon</span>
+            </div>
+        </section>
+
+        <!-- ASSIGNMENTS -->
+        <section class="section" id="assignments">
+            <div class="section-heading">
+                <h2>📝 Assignments</h2>
+            </div>
+
+            <div class="card">
+                <p class="note">
+                    Assignments will appear here after the assignment
+                    management feature is connected.
+                </p>
+                <span class="tag">Coming Soon</span>
+            </div>
+        </section>
+
+        <!-- NOTICES -->
+        <section class="section" id="notices">
+            <div class="section-heading">
+                <h2>📢 Notices & Announcements</h2>
+            </div>
+
+            <div class="card notice-card">
+                <div class="notice-icon">📣</div>
+                <div>
+                    <h3>Notice Board</h3>
+                    <p>
+                        The notice board is ready for future integration.
+                        Announcements will appear here once the admin notice
+                        feature is created.
+                    </p>
+                    <br>
+                    <span class="tag">Coming Soon</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROFILE -->
+        <section class="section" id="profile">
+            <div class="section-heading">
+                <h2>👤 My Profile</h2>
+            </div>
+
+            <div class="card">
+                <div class="profile-grid">
+
+                    <div class="profile-item">
+                        <small>Full Name</small>
+                        <strong>
+                            {{ student['name'] if student else session.get('name', 'Student') }}
+                        </strong>
+                    </div>
+
+                    <div class="profile-item">
+                        <small>Username</small>
+                        <strong>
+                            {{ student['username'] if student else session.get('username', '-') }}
+                        </strong>
+                    </div>
+
+                    <div class="profile-item">
+                        <small>Email Address</small>
+                        <strong>
+                            {{ student['email'] if student else 'Not available' }}
+                        </strong>
+                    </div>
+
+                    <div class="profile-item">
+                        <small>Account Role</small>
+                        <strong>Student</strong>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            © 2026 Smart Timetable Management System | Student Portal
+        </footer>
+
+    </main>
+</div>
+
+</body>
+</html>
